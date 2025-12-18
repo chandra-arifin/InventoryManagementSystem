@@ -1,0 +1,55 @@
+﻿@page "/addInventory"
+@inject IAddInventoryUseCase AddInventoryUseCase
+@inject NavigationManager NavigationManager
+
+<h3>AddInventory</h3>
+
+<EditForm Model="inventory" FormName="formInventory" OnValidSubmit="Save">
+    
+    <DataAnnotationsValidator/>
+    <ValidationSummary/>
+    
+    <div class="form-group">
+        <label for="name">Inventory Name</label>
+        <InputText id="name" class="form-control" @bind-Value="inventory.Name"></InputText>
+        <ValidationMessage For="() => inventory.Name"></ValidationMessage>
+    </div>
+
+    <div class="form-group">
+        <label for="name">Qty</label>
+        <InputNumber id="name" class="form-control" @bind-Value="inventory.Qty"></InputNumber>
+        <ValidationMessage For="() => inventory.Qty"></ValidationMessage>
+    </div>
+
+    <div class="form-group">
+        <label for="name">Price</label>
+        <InputNumber id="name" class="form-control" @bind-Value="inventory.Price"></InputNumber>
+        <ValidationMessage For="() => inventory.Price"></ValidationMessage>
+    </div>
+    <br/>
+    <button type="submit" class="btn btn-primary">Save</button>
+    &nbsp;
+    <a href="/inventories" class="btn btn-secondary">Cancel</a>
+</EditForm>
+
+@code {
+
+    [SupplyParameterFromForm]
+    private InventoryViewModel inventory { get; set; } = new();
+
+    private async Task Save()
+    {
+        Inventory inv = new()
+        {
+            Id = inventory.Id,
+            Name = inventory.Name,
+            Price = inventory.Price,
+            Qty = inventory.Qty
+        };
+        
+        await AddInventoryUseCase.ExecuteAsync(inv);
+        
+        NavigationManager.NavigateTo("/inventories");
+    }
+    
+}

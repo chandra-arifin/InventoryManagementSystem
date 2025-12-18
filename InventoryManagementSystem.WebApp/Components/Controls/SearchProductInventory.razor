@@ -1,0 +1,53 @@
+﻿@inject IViewInventoriesByNameUseCase ViewInventoriesByNameUseCase
+
+<div class="input-group">
+    <input class="form-control"
+           placeholder="isi disini"
+           @bind-value="_searchFilter" @bind-value:event="oninput"/>
+    <button type="button" class="btn btn-success input-group-text"
+            @onclick="HandleSearch">Search</button>
+</div>
+
+@if (_inventories is not null && _inventories.Count > 0)
+{
+    <div class="search-result">
+        <ul>
+            @foreach (var inv in _inventories)
+            {
+                <li @key="inv.Id" @onclick="() => { HandleSelectInventory(inv); }">
+                    @inv.Name
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public EventCallback<Inventory> OnInventorySelected { get; set; }
+    
+    private string _searchFilter
+    {
+        get;
+        set
+        {
+            field = value;
+            HandleSearch();
+        }
+    } = string.Empty;
+
+    private List<Inventory> _inventories = new();
+
+    private async Task HandleSearch()
+    {
+        _inventories = (await ViewInventoriesByNameUseCase.ExecuteAsync(_searchFilter)).ToList();
+        
+        StateHasChanged();
+    }
+
+    private async Task HandleSelectInventory(Inventory inventory)
+    {
+        await OnInventorySelected.InvokeAsync(inventory);
+        _inventories.Clear();
+    }
+}

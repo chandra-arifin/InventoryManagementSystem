@@ -1,0 +1,32 @@
+﻿@inject IDeleteInventoryUseCase DeleteInventoryUseCase 
+@inject NavigationManager NavigationManager
+
+@if(Inventory is not null)
+{
+    <tr>
+        <td>@Inventory.Name</td>
+        <td>@Inventory.Qty</td>
+        <td>@Inventory.Price</td>
+        <td>
+            <a class="btn btn-light" href="/editInventory/@Inventory.Id">Edit</a>
+        </td>
+        <td>
+            <EditForm Enhance="true" Model="Inventory"
+                      FormName="@($"form-delete-inventory-{Inventory.Id}")"
+                      OnValidSubmit="() => DeleteInventory(Inventory.Id)">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </EditForm>
+        </td>
+    </tr>
+}
+
+@code {
+    [Parameter]
+    public Inventory? Inventory { get; set; }
+
+    private async Task DeleteInventory(int id)
+    {
+        await DeleteInventoryUseCase.ExecuteAsync(id);
+        NavigationManager.Refresh();
+    }
+}

@@ -1,0 +1,34 @@
+﻿@inject IViewInventoriesByNameUseCase ViewInventoriesByNameUseCase
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th></th>
+            <th style="text-align: left"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (_inventories is not null && _inventories.Count > 0)
+        {
+            foreach (var inventory in _inventories)
+            {
+                <InventoryListItem Inventory="inventory"></InventoryListItem>
+            }
+        }
+    </tbody>
+</table>
+@code
+{
+    private List<Inventory>? _inventories;
+
+    [Parameter] public string? SearchInventoryFilter { get; set; }
+    
+    protected override async Task OnParametersSetAsync()
+    {
+        _inventories = (await ViewInventoriesByNameUseCase.ExecuteAsync( SearchInventoryFilter ?? string.Empty )).ToList();
+    }
+}
+

@@ -1,0 +1,103 @@
+﻿@page "/produce"
+
+@rendermode InteractiveServer
+
+@inject IViewProductsByNameUseCase ViewProductsByNameUseCase
+@inject IViewProductByIdUseCase ViewProductByIdUseCase
+@inject IProduceProductUseCase ProduceProductUseCase
+
+@inject IJSRuntime JSRuntime
+
+<h3>Produce Product</h3>
+<br/>
+<br/>
+
+<EditForm id="produce-form" Model="_produceViewModel" OnValidSubmit="Produce">
+    <DataAnnotationsValidator></DataAnnotationsValidator>
+    <ValidationSummary></ValidationSummary>
+    
+    <div class="form-group">
+        <label for="po" >Production No#</label>
+        <InputText id="po" @bind-Value="_produceViewModel.ProductionNo"
+                   class="form-control"></InputText>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <div class="form-group">
+                <AutoComplete 
+                    Label="Product to Purchase"
+                    SearchFuction="SearchFunction"
+                    OnItemSelected="HandleItemSelected"></AutoComplete>
+                
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label for="qty" >Qty</label>
+        <InputNumber id="qty" @bind-Value="_produceViewModel.Qty"
+                     class="form-control"></InputNumber>
+    </div>
+    <button type="submit" class="btn btn-primary">Purchase</button>
+</EditForm>
+
+
+@code {
+
+    [PersistentState]
+    public string? UserName { get; set; }
+    
+    private ProduceViewModel _produceViewModel = new();
+
+    private Product? _selectedItem = null;
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+
+        if (firstRender)
+        {
+            JSRuntime.InvokeVoidAsync("preventFormSubmission", "produce-form");
+
+            //bsml; bisa dengan dotnet 10, feature baru
+            var title = await JSRuntime.GetValueAsync<string>("document.location.href");
+            
+        }
+    }
+
+    private async Task<List<ItemViewModel>>? SearchFunction(string name)
+    {
+        var list = await ViewProductsByNameUseCase.ExecuteAsync(name);
+        
+        if(list is null) return null;
+
+        return list.Select(x => new ItemViewModel()
+        {
+            Id = x.Id,
+            Name = x.Name
+        })?.ToList();
+    }
+
+    private async Task HandleItemSelected(ItemViewModel item)
+    {
+        _selectedItem = (await ViewProductByIdUseCase.ExecuteAsync(item.Id)); 
+
+        _produceViewModel.ProductId = item.Id;
+        _produceViewModel.Product = _selectedItem;
+    }
+
+    private async Task Produce()
+    {
+        await ProduceProductUseCase.ExecuteAsync(
+            _produceViewModel.ProductionNo,
+            _selectedItem,
+            _produceViewModel.Qty,
+            -1,
+            "Apin");
+
+        _produceViewModel = new();
+        _selectedItem = null;
+    }
+    
+}

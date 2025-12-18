@@ -1,0 +1,23 @@
+﻿@page "/products"
+
+<h3>Product List</h3>
+<br/>
+<br/>
+
+
+<SearchItem OnSearch="HandleSearch"></SearchItem>
+
+<ProductListComponent SearchFilter="@_searchFilter"></ProductListComponent>
+<br/>
+<a href="addProduct" class="btn btn-primary">Add Product</a>
+
+@code {
+
+    private string? _searchFilter;
+    
+    private void HandleSearch(string searchFilter)
+    {
+        _searchFilter = searchFilter;
+    }
+
+}

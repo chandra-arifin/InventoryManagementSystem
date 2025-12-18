@@ -1,0 +1,115 @@
+﻿@page "/productReport"
+@using IMS.UseCases.Reports
+
+@rendermode  InteractiveServer
+
+@inject IJSRuntime JSRuntime
+@inject ISearchProductTransactionUseCase SearchProductTransactionUseCase
+
+<h3>Product Transaction</h3>
+<br/>
+<br/>
+
+<div id="printarea">
+
+    <div class="row">
+        <div class="col">
+            <label for="prod">Product Name</label>
+            <input type="text" id="prod" class="form-control" @bind-value="_productName"/>
+        </div>
+        <div class="col">
+            <label for="fromDate">From Date</label>
+            <input type="date" id="fromDate" class="form-control" @bind-value="_fromDate"/>
+        </div>
+        <div class="col">
+            <label for="toDate">To Date</label>
+            <input type="date" id="toDate" class="form-control" @bind-value="_toDate"/>
+        </div>
+        <div class="col">
+            <label for="at">Activity Type</label>
+            <select id="at" class="form-control" @bind="_activityTypeId">
+                <option value="0"></option>
+                <option value="1">Produce Product</option>
+                <option value="2">Sell Product</option>
+            </select>
+        </div>
+        <div class="col">
+            <label>&nbsp;</label>
+            <button type="button" class="btn btn-primary form-control" @onclick="SearchProducts">Search</button>
+        </div>
+        <div class="col">
+            <label>&nbsp;</label>
+            <button type="button" class="btn btn-primary form-control" @onclick="Print">Print</button>
+        </div>
+    </div>
+
+
+    @if (_productTransactions is not null && _productTransactions.Count() > 0)
+    {
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Product Name</th>
+                <th>Activity</th>
+                <th>Qty Before</th>
+                <th>Qty After</th>
+                <th>Price</th>
+                <th>PO#</th>
+                <th>Production#</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var it in _productTransactions)
+            {
+                <tr>
+                    <td>@it.TransactionDate.ToString("dd-MMM-yyyy")</td>
+                    <td>@it.Product.Name</td>
+                    <td>
+                        @if (it.ActivityType == ProductTransactionType.ProduceProduct)
+                        {
+                            <text>Produce</text>
+                        }
+                        else if (it.ActivityType == ProductTransactionType.SellProduct)
+                        {
+                            <text>Sell</text>
+                        }
+                    </td>
+                    <td>@it.QtyBefore</td>
+                    <td>@it.QtyAfter</td>
+                    <td>@it.Price?.ToString("N0")</td>
+                    <td>@it.SONo</td>
+                    <td>@it.ProductionNo</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+
+</div>
+
+@code {
+    private string _productName { get; set; }
+    private DateTime? _fromDate { get; set; }
+    private DateTime? _toDate { get; set; }
+    private int _activityTypeId { get; set; }
+    private IEnumerable<ProductTransaction>? _productTransactions;
+    
+    private async Task SearchProducts()
+    {
+        ProductTransactionType? actType = null;
+        if (_activityTypeId != 0) actType = (ProductTransactionType)_activityTypeId;
+        
+        _productTransactions = await SearchProductTransactionUseCase.ExecuteAsync(
+            _productName,
+            _fromDate,
+            _toDate,
+            actType);
+    }
+
+    private async Task Print()
+    {
+        await JSRuntime.InvokeVoidAsync("print");
+    }
+
+}

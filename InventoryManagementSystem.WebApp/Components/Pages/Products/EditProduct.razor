@@ -1,0 +1,76 @@
+﻿@page "/editProduct/{Id:int}"
+
+@rendermode InteractiveServer
+
+@inject IViewProductByIdUseCase ViewProductByIdUseCase 
+@inject IEditProductUseCase EditProductUseCase
+@inject NavigationManager NavigationManager
+
+<h3>Edit Product</h3>
+
+@if (_product is not null)
+{
+    <EditForm Model="_product" OnValidSubmit="Update">
+    
+        <DataAnnotationsValidator/>
+        <ValidationSummary/>
+    
+        <InputNumber @bind-Value="_product.Id" hidden/>
+        
+        <div class="form-group">
+            <label for="name">Product Name</label>
+            <InputText id="name" class="form-control" @bind-Value="_product.Name"></InputText>
+            <ValidationMessage For="() => _product.Name"></ValidationMessage>
+        </div>
+
+        <div class="form-group">
+            <label for="name">Qty</label>
+            <InputNumber id="name" class="form-control" @bind-Value="_product.Qty"></InputNumber>
+            <ValidationMessage For="() => _product.Qty"></ValidationMessage>
+        </div>
+
+        <div class="form-group">
+            <label for="name">Price</label>
+            <InputNumber id="name" class="form-control" @bind-Value="_product.Price"></InputNumber>
+            <ValidationMessage For="() => _product.Price"></ValidationMessage>
+        </div>
+        
+        <div class="form-group">
+            <label for="name">Inventories</label>
+            <ProductInventories Product="_product"></ProductInventories>
+        </div>
+
+        <br/>
+        <button type="submit" class="btn btn-primary">Update</button>
+        &nbsp;
+        <a href="/products" class="btn btn-secondary">Cancel</a>
+    </EditForm>
+}
+
+@code {
+    
+    [Parameter] 
+    public int Id { get; set; }
+    
+    [SupplyParameterFromForm]
+    public Product? _product { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _product ??= await ViewProductByIdUseCase.ExecuteAsync(Id);
+
+        if (_product is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    private async Task Update()
+    {
+        if (_product is not null)
+        {
+            await EditProductUseCase.ExecuteAsync(_product);
+            NavigationManager.NavigateTo("/products");
+        }
+    }
+}

@@ -1,0 +1,23 @@
+﻿@page "/inventories"
+
+<h3>InventoryList</h3>
+<br/>
+<br/>
+
+
+<SearchItem OnSearch="HandleSearch"></SearchItem>
+
+<InventoryListComponent SearchInventoryFilter="@_searchFilter"></InventoryListComponent>
+<br/>
+<a href="addInventory" class="btn btn-primary">Add Inventory</a>
+
+@code {
+
+    private string? _searchFilter;
+    
+    private void HandleSearch(string searchFilter)
+    {
+        _searchFilter = searchFilter;
+    }
+
+}

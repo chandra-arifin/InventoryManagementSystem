@@ -1,0 +1,116 @@
+﻿@page "/inventoryReport"
+@using IMS.UseCases.Reports
+
+@rendermode  InteractiveServer
+
+@inject IJSRuntime JSRuntime
+@inject ISearchInventoryTransactionUseCase SearchInventoryTransactionUseCase
+
+<h3>Inventory Transaction</h3>
+<br/>
+<br/>
+
+<div id="printarea">
+    
+    <div class="row">
+        <div class="col">
+            <label for="inv">Inventory Name</label>
+            <input type="text" id="inv" class="form-control" @bind-value="_invName"/>
+        </div>
+        <div class="col">
+            <label for="fromDate">From Date</label>
+            <input type="date" id="fromDate" class="form-control" @bind-value="_fromDate"/>
+        </div>
+        <div class="col">
+            <label for="toDate">To Date</label>
+            <input type="date" id="toDate" class="form-control" @bind-value="_toDate"/>
+        </div>
+        <div class="col">
+            <label for="at">Activity Type</label>
+            <select id="at" class="form-control" @bind="_activityTypeId">
+                <option value="0"></option>
+                <option value="1">Purchase Inventory</option>
+                <option value="2">Produce Product</option>
+            </select>
+        </div>
+        <div class="col">
+            <label>&nbsp;</label>
+            <button type="button" class="btn btn-primary form-control" @onclick="SearchInventories">Search</button>
+        </div>
+        <div class="col">
+            <label>&nbsp;</label>
+            <button type="button" class="btn btn-primary form-control" @onclick="Print">Print</button>
+        </div>
+    </div>
+
+
+    @if (_inventoryTransactions is not null && _inventoryTransactions.Count() > 0)
+    {
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Inventory Name</th>
+                <th>Activity</th>
+                <th>Qty Before</th>
+                <th>Qty After</th>
+                <th>Price</th>
+                <th>PO#</th>
+                <th>Production#</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var it in _inventoryTransactions)
+            {
+                <tr>
+                    <td>@it.TransactionDate.ToString("dd-MMM-yyyy")</td>
+                    <td>@it.Inventory.Name</td>
+                    <td>
+                        @if (it.ActivityType == InventoryTransactionType.PurchaseInventory)
+                        {
+                            <text>Purchase</text>
+                        }
+                        else if (it.ActivityType == InventoryTransactionType.ProduceProduct)
+                        {
+                            <text>Produce</text>
+                        }
+                    </td>
+                    <td>@it.QtyBefore</td>
+                    <td>@it.QtyAfter</td>
+                    <td>@it.Price.ToString("N0")</td>
+                    <td>@it.PONo</td>
+                    <td>@it.ProductionNo</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+
+</div>
+
+
+@code {
+    private string _invName { get; set; }
+    private DateTime? _fromDate { get; set; }
+    private DateTime? _toDate { get; set; }
+    private int _activityTypeId { get; set; }
+    private IEnumerable<InventoryTransaction>? _inventoryTransactions;
+
+    private async Task SearchInventories()
+    {
+        InventoryTransactionType? actType = null;
+        if (_activityTypeId != 0) actType = (InventoryTransactionType)_activityTypeId;
+
+        _inventoryTransactions = await SearchInventoryTransactionUseCase.ExecuteAsync(
+            _invName,
+            _fromDate,
+            _toDate,
+            actType);
+    }
+
+    private async Task Print()
+    {
+        await JSRuntime.InvokeVoidAsync("print");
+    }
+
+}
